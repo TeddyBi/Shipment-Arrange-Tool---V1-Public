@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orr-scheduler"
+version = "0.1.0"
+description = "ORR scheduler — open PO scheduling tool"
+requires-python = ">=3.11"
+dependencies = [
+    "customtkinter>=5.2",
+    "openpyxl>=3.1",
+    "xlrd>=2.0.1",
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "pydantic>=2.6",
+    "loguru>=0.7",
+    "python-dateutil>=2.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "import-linter>=2.0",
+    "pre-commit>=3.6",
+    "pyinstaller>=6.6",
+    "xlwt>=1.3.0",
+]
+
+[project.scripts]
+orr-scheduler = "orr_scheduler.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RET", "PTH", "PL"]
+ignore = ["PLR0913"]   # allow many args (UI builders)
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/orr_scheduler/domain", "src/orr_scheduler/services", "src/orr_scheduler/io"]
+
+[[tool.mypy.overrides]]
+module = "orr_scheduler.ui.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --strict-markers --tb=short"
+markers = [
+    "slow: slow tests (skip with -m 'not slow')",
+    "integration: integration tests",
+]
+
+[tool.importlinter]
+root_package = "orr_scheduler"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture"
+type = "layers"
+layers = [
+    "orr_scheduler.ui",
+    "orr_scheduler.app",
+    "orr_scheduler.services",
+    "orr_scheduler.io",
+    "orr_scheduler.domain",
+]
